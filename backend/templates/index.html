@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-Powered Phishing Website Detection System. PhishGuard AI leverages advanced machine learning models to analyze URLs and identify phishing threats in real-time.">
+  <title>PhishGuard AI – Phishing Website Detection System</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- jsPDF via CDN for client-side report exports -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- External Static Styles -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Cyber Theme Utilities -->
+    <div class="cyber-grid"></div>
+    <div class="glow-blob blob-blue"></div>
+    <div class="glow-blob blob-purple"></div>
+
+    <!-- Navigation Header -->
+    <nav class="cyber-navbar">
+      <div class="navbar-container">
+        <a href="#" class="navbar-brand" onclick="navigate('home')">
+          <i data-lucide="shield" class="brand-icon"></i>
+          <span>PHISHGUARD <span class="brand-accent">AI</span></span>
+        </a>
+
+        <!-- Menu Links -->
+        <div class="nav-menu-desktop" id="nav-links">
+          <a href="#" class="nav-link active" id="link-home" onclick="navigate('home')">Home</a>
+          <a href="#" class="nav-link" id="link-scan" onclick="navigate('scan')">Scan URL</a>
+          <!-- Authenticated links (hidden by default) -->
+          <a href="#" class="nav-link auth-only" id="link-dashboard" onclick="navigate('dashboard')">
+            <i data-lucide="layout-dashboard" style="width:14px; height:14px; margin-right:4px;"></i>Dashboard
+          </a>
+          <a href="#" class="nav-link auth-only" id="link-analytics" onclick="navigate('analytics')">
+            <i data-lucide="bar-chart-2" style="width:14px; height:14px; margin-right:4px;"></i>Analytics
+          </a>
+          <a href="#" class="nav-link admin-only" id="link-admin" onclick="navigate('admin')">Admin Panel</a>
+        </div>
+
+        <!-- Right Side Action Buttons -->
+        <div class="nav-actions-desktop">
+          <div id="guest-actions" class="auth-buttons">
+            <a href="#" class="btn btn-secondary btn-sm-padding" onclick="navigate('login')">
+              <i data-lucide="log-in" style="width:14px; height:14px;"></i>Login
+            </a>
+            <a href="#" class="btn btn-primary btn-sm-padding" onclick="navigate('register')">
+              <i data-lucide="user-plus" style="width:14px; height:14px;"></i>Register
+            </a>
+          </div>
+          <div id="user-actions" class="user-profile-actions" style="display: none;">
+            <a href="#" class="profile-btn" onclick="navigate('profile')">
+              <i data-lucide="user" style="width:14px; height:14px;"></i>
+              <span id="nav-username">Operator</span>
+            </a>
+            <button onclick="handleLogout()" class="btn-logout" title="Sign Out">
+              <i data-lucide="log-out" style="width:16px; height:16px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Toggler -->
+        <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+          <i data-lucide="menu" id="menu-icon"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown -->
+      <div class="mobile-nav-dropdown" id="mobile-dropdown" style="display: none;">
+        <a href="#" class="mobile-link" onclick="navigate('home')">Home</a>
+        <a href="#" class="mobile-link" onclick="navigate('scan')">Scan URL</a>
+        <a href="#" class="mobile-link auth-only" onclick="navigate('dashboard')">Dashboard</a>
+        <a href="#" class="mobile-link auth-only" onclick="navigate('analytics')">Analytics</a>
+        <a href="#" class="mobile-link admin-only" onclick="navigate('admin')">Admin Panel</a>
+        <div class="mobile-divider"></div>
+        <div id="mobile-guest-actions">
+          <a href="#" class="mobile-link mobile-auth-btn" onclick="navigate('login')">Login</a>
+          <a href="#" class="mobile-link mobile-auth-btn-primary" onclick="navigate('register')">Register</a>
+        </div>
+        <div id="mobile-user-actions" style="display: none;">
+          <a href="#" class="mobile-link profile-mob" onclick="navigate('profile')">
+            <i data-lucide="user" style="width:14px; height:14px; margin-right:4px;"></i> Profile (<span id="mob-username">User</span>)
+          </a>
+          <button onclick="handleLogout()" class="mobile-logout-btn" style="width:100%; margin-top:8px;">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Container Frame -->
+    <main class="main-content">
+      
+      <!-- 1. Home Page Section -->
+      <div id="page-home" class="page-view">
+        <section class="hero-section text-center">
+          <div class="badge badge-admin mb-1 pulse-glow-badge">
+            <span>SECURE PROTOCOL ACTIVE</span>
+          </div>
+          <h1 class="hero-title">
+            AI-Powered Phishing <br />
+            <span class="text-glow-blue">Website Detection System</span>
+          </h1>
+          <p class="hero-subtitle">
+            Phishing attacks compromise millions of credentials daily. PhishGuard AI uses advanced lexical parsing and machine learning algorithms to examine suspicious URLs and deliver high-precision safety verdicts in seconds.
+          </p>
+          <div class="hero-actions">
+            <button onclick="navigate('scan')" class="btn btn-primary btn-lg">
+              <i data-lucide="zap" style="width:18px; height:18px;"></i>Scan URL Now
+            </button>
+            <a href="#home-features" class="btn btn-secondary btn-lg">Learn More</a>
+          </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="stats-section mt-2 grid-4">
+          <div class="glass-card stat-card">
+            <span class="stat-value text-glow-blue">98.4%</span>
+            <span class="stat-label">Model Accuracy</span>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-value text-glow-purple">&lt; 1.2s</span>
+            <span class="stat-label">Average Audit Time</span>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-value text-glow-safe">100%</span>
+            <span class="stat-label">Local Data Privacy</span>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-value text-glow-phish">10+</span>
+            <span class="stat-label">Synthesized Heuristics</span>
+          </div>
+        </section>
+
+        <!-- Features -->
+        <section id="home-features" style="padding-top:4rem;">
+          <h2 class="section-title text-center mb-2">Advanced Protection Features</h2>
+          <div class="grid-3">
+            <div class="glass-card feature-card">
+              <div class="feature-icon-wrapper f-blue">
+                <i data-lucide="zap"></i>
+              </div>
+              <h3>AI Prediction Engine</h3>
+              <p>Uses a trained Random Forest model to analyze non-linear structural correlations in the URL path and hostname parameters.</p>
+            </div>
+            <div class="glass-card feature-card">
+              <div class="feature-icon-wrapper f-purple">
+                <i data-lucide="bar-chart-2"></i>
+              </div>
+              <h3>Lexical Feature Auditor</h3>
+              <p>Extracts 10 crucial lexical markers including URL length, subdomains, IP address overlays, shortening proxies, and redirection indicators.</p>
+            </div>
+            <div class="glass-card feature-card">
+              <div class="feature-icon-wrapper f-safe">
+                <i data-lucide="shield-check"></i>
+              </div>
+              <h3>Instant Audit Reports</h3>
+              <p>Export detailed threat audit summaries as professional PDF records detailing threat scores, risks, and mitigation advice.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Understanding Threats -->
+        <section class="explanation-section mt-2 glass-card">
+          <div class="explanation-layout">
+            <div class="explanation-text">
+              <h2>Understanding the Threat Vector</h2>
+              <p class="mt-1">Phishing is a social engineering attack where criminals craft deceptive websites mimicking legitimate organizations (like banks, payment gateways, or cloud accounts) to harvest credentials.</p>
+              <p class="mt-1">PhishGuard AI analyzes structural clues (lexical anomalies) which are extremely difficult for attackers to mask, protecting users *before* they enter any personal credentials.</p>
+            </div>
+            <div class="explanation-visual">
+              <div class="security-shield-mesh">
+                <div class="shield-ring outer-ring"></div>
+                <div class="shield-ring inner-ring"></div>
+                <i data-lucide="shield-alert" class="visual-shield-icon" style="width:48px; height:48px;"></i>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2. Scanner Page Section -->
+      <div id="page-scan" class="page-view" style="display: none;">
+        <div class="scanner-header text-center mb-2">
+          <h2>Threat Scanner Terminal</h2>
+          <p class="scanner-subtitle">Feed any suspicious URL into the neural network to analyze security integrity</p>
+        </div>
+
+        <div class="scan-area">
+          <div class="scan-box-container glass-card">
+            <form onsubmit="handleUrlScan(event)" class="scanner-input-wrapper">
+              <input type="text" id="scan-url-input" class="input-cyber flex-grow" placeholder="e.g. http://paypal-security-alert-verification.com/login" required>
+              <button type="submit" class="btn btn-primary">
+                Analyze Link <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
+              </button>
+            </form>
+            <div id="scan-error" class="alert-banner alert-danger mt-1" style="display: none;"></div>
+          </div>
+
+          <!-- Radar Scanner Loader -->
+          <div id="scan-loader" class="loader-overlay-container" style="display: none;">
+            <div class="radar-container">
+              <div class="radar-sweep"></div>
+              <div class="radar-circle c-1"></div>
+              <div class="radar-circle c-2"></div>
+              <div class="radar-circle c-3"></div>
+              <div class="radar-circle c-4"></div>
+              <div class="radar-crosshair-h"></div>
+              <div class="radar-crosshair-v"></div>
+              <div class="radar-ping ping-1"></div>
+              <div class="radar-ping ping-2"></div>
+              <div class="radar-ping ping-3"></div>
+            </div>
+            <div class="loader-scanning-log">
+              <div class="pulse-light pulse-blue"></div>
+              <span id="scanning-step-text" class="scanning-step-text">Resolving target domain coordinates...</span>
+            </div>
+          </div>
+
+          <!-- Scan Result Panel -->
+          <div id="scan-result" class="scan-results-container mt-2" style="display: none; width:100%; max-width:800px;">
+            <div id="result-summary-card" class="glass-card result-summary-card">
+              <div class="result-card-header">
+                <div id="verdict-icon-wrap" class="verdict-icon-container">
+                  <i data-lucide="shield-check" id="v-icon"></i>
+                </div>
+                <div>
+                  <span class="results-label">URL SECURITY STANDING</span>
+                  <h3>VERDICT: <span id="verdict-status-text">SAFE</span></h3>
+                </div>
+              </div>
+
+              <div class="result-scores-grid mt-2">
+                <div class="score-widget">
+                  <span class="score-widget-label">Model Confidence</span>
+                  <div class="score-circle-container mt-1">
+                    <svg class="score-circle-svg" width="100" height="100">
+                      <circle cx="50" cy="50" r="40" style="fill:none; stroke:rgba(255,255,255,0.03); stroke-width:6;"></circle>
+                      <circle id="score-circle-bar" cx="50" cy="50" r="40" style="fill:none; stroke-width:6; stroke-linecap:round; transition: stroke-dashoffset 0.8s ease-in-out;"></circle>
+                    </svg>
+                    <div id="score-circle-value" class="score-circle-text">95%</div>
+                  </div>
+                </div>
+
+                <div class="score-widget">
+                  <span class="score-widget-label">Threat Severity</span>
+                  <div class="severity-banner mt-1 text-center">
+                    <span id="severity-risk-text" class="severity-text">Low Risk</span>
+                  </div>
+                  <p id="severity-summary" class="severity-explainer mt-1"></p>
+                </div>
+              </div>
+
+              <div class="recommendations-box mt-2">
+                <h4>Safety Mitigations</h4>
+                <div id="result-recommendations-list" class="recommendations-list mt-1"></div>
+              </div>
+
+              <div class="results-actions mt-2 text-center">
+                <button onclick="downloadCurrentPDF()" class="btn btn-secondary">
+                  <i data-lucide="download" style="width:16px; height:16px;"></i> Download Threat Audit PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- Diagnostics parameters -->
+            <div class="glass-card diagnostics-card mt-2">
+              <h3>Diagnostic Structural Analytics</h3>
+              <p class="diagnostics-sub">Heuristics extracted from target URL structure</p>
+              <div id="diagnostics-grid-wrap" class="diagnostics-grid mt-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Dashboard Page Section -->
+      <div id="page-dashboard" class="page-view" style="display: none;">
+        <div class="dashboard-header mb-2">
+          <div>
+            <h2>User Security Dashboard</h2>
+            <p class="scanner-subtitle">Review personal URLs audited and risk metrics</p>
+          </div>
+          <button onclick="fetchDashboardData()" class="btn btn-secondary flex-center-btn">
+            <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Sync Node
+          </button>
+        </div>
+
+        <!-- Metrics widgets -->
+        <div class="grid-4 mb-2">
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-blue-light"><i data-lucide="activity" class="text-glow-blue"></i></div>
+            <div>
+              <span class="card-db-label">Total Audited</span>
+              <span id="db-total-scans" class="card-db-val">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-safe-light"><i data-lucide="shield-check" class="text-glow-safe"></i></div>
+            <div>
+              <span class="card-db-label">Safe Domains</span>
+              <span id="db-safe-scans" class="card-db-val text-safe">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-phish-light"><i data-lucide="shield-alert" class="text-glow-phish"></i></div>
+            <div>
+              <span class="card-db-label">Threats Blocked</span>
+              <span id="db-phish-scans" class="card-db-val text-phish">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-purple-light"><i data-lucide="award" class="text-glow-purple"></i></div>
+            <div>
+              <span class="card-db-label">Safety Rating</span>
+              <span id="db-score" class="card-db-val">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Records Card -->
+        <div class="glass-card main-history-card">
+          <div class="history-toolbar-layout">
+            <div class="history-search-wrapper">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="db-search-input" oninput="handleDbFilter()" class="input-cyber search-input-db" placeholder="Search audited domains...">
+            </div>
+            <div class="history-filter-wrapper">
+              <select id="db-status-filter" onchange="handleDbFilter()" class="input-cyber filter-dropdown">
+                <option value="">All Scans</option>
+                <option value="safe">Safe Only</option>
+                <option value="phishing">Phishing Only</option>
+              </select>
+              <button onclick="exportHistoryCSV()" class="btn btn-secondary"><i data-lucide="download" style="width:14px; height:14px;"></i> Export CSV</button>
+            </div>
+          </div>
+
+          <div id="db-loading" class="text-center py-3" style="display:none;">
+            <div class="custom-spinner"></div>
+            <p class="mt-1" style="color:var(--text-secondary)">Syncing audit log files...</p>
+          </div>
+
+          <div id="db-empty" class="text-center py-3 history-empty-box">
+            <i data-lucide="shield-check" class="empty-shield-icon" style="width:48px; height:48px;"></i>
+            <h3>No Scan Records Found</h3>
+            <p class="mt-1">Analyze a URL to populate your personal security log database.</p>
+          </div>
+
+          <div id="db-table-wrapper" class="table-container" style="display: none;">
+            <table class="cyber-table">
+              <thead>
+                <tr>
+                  <th>URL Address</th>
+                  <th>Verdict</th>
+                  <th>Confidence</th>
+                  <th>Severity</th>
+                  <th>Scan Timestamp</th>
+                  <th style="text-align: center;">Report</th>
+                </tr>
+              </thead>
+              <tbody id="db-history-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Analytics Page Section -->
+      <div id="page-analytics" class="page-view" style="display: none;">
+        <div class="analytics-header mb-2">
+          <h2>Threat Intelligence Analytics</h2>
+          <p class="scanner-subtitle">Real-time ML verdict distribution and daily scan metrics</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card chart-card text-center">
+            <h3>Verdict Ratio Analysis</h3>
+            <p class="chart-sub">Proportional division of safe vs phishing queries</p>
+            <div class="doughnut-container mt-2">
+              <svg viewBox="0 0 100 100" class="doughnut-svg" width="180" height="180">
+                <circle cx="50" cy="50" r="30" class="circle-bg"></circle>
+                <circle id="chart-safe-slice" cx="50" cy="50" r="30" class="circle-slice" style="fill:none; stroke-width:5; stroke-linecap:round; transition: stroke-dashoffset 0.8s ease-in-out;" stroke="var(--color-safe)"></circle>
+                <circle id="chart-phish-slice" cx="50" cy="50" r="30" class="circle-slice" style="fill:none; stroke-width:5; stroke-linecap:round; transition: stroke-dashoffset 0.8s ease-in-out;" stroke="var(--color-phish)"></circle>
+              </svg>
+              <div class="doughnut-center-text">
+                <span id="chart-total-count" class="dn-total">0</span>
+                <span class="dn-lbl">Scans</span>
+              </div>
+            </div>
+            <div class="chart-legend mt-2">
+              <div class="legend-item"><span class="legend-dot bg-safe"></span><span id="legend-safe-text">Safe Domains</span></div>
+              <div class="legend-item"><span class="legend-dot bg-phish"></span><span id="legend-phish-text">Phishing Attacks</span></div>
+            </div>
+          </div>
+
+          <div class="glass-card chart-card">
+            <h3>Weekly Audit Volume</h3>
+            <p class="chart-sub">Scans executed vs phishing threats blocked</p>
+            <div class="bar-chart-container mt-2">
+              <div class="y-axis-labels">
+                <span id="bar-max-val">10</span>
+                <span id="bar-mid-val">5</span>
+                <span>0</span>
+              </div>
+              <div class="bars-layout" id="analytics-bars-wrap"></div>
+            </div>
+            <div class="chart-legend mt-1 text-center" style="justify-content: center;">
+              <div class="legend-item"><span class="legend-dot bg-blue"></span><span>Total URLs Checked</span></div>
+              <div class="legend-item"><span class="legend-dot bg-phish"></span><span>Blocked Phishing Links</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card mt-2 grid-3 score-metrics-grid">
+          <div class="metric-box">
+            <i data-lucide="award" class="metric-icon text-glow-safe"></i>
+            <h4>Operator Safety Rating</h4>
+            <p id="metrics-rating-val" class="metric-value mt-1">100%</p>
+            <p class="metric-sub text-muted mt-1">Percentage of scanned domains confirmed safe. Higher scores indicate secure navigation habits.</p>
+          </div>
+          <div class="metric-box">
+            <i data-lucide="trending-up" class="metric-icon text-glow-blue"></i>
+            <h4>Mitigation Index</h4>
+            <p id="metrics-mitigation-val" class="metric-value mt-1">Clear</p>
+            <p class="metric-sub text-muted mt-1">Indicates whether threats have been properly flagged and neutralized via recommendation downloads.</p>
+          </div>
+          <div class="metric-box">
+            <i data-lucide="activity" class="metric-icon text-glow-purple"></i>
+            <h4>Neural Network Status</h4>
+            <p class="metric-value mt-1">ACTIVE</p>
+            <p class="metric-sub text-muted mt-1">Scikit-learn random forest model online. Hyperparameters validated against 10 distinct lexical nodes.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Admin Panel Page Section -->
+      <div id="page-admin" class="page-view" style="display: none;">
+        <div class="admin-header mb-2">
+          <h2>Security Console Admin Control</h2>
+          <p class="scanner-subtitle">Neutralize system logs and manage operators nodes</p>
+        </div>
+
+        <!-- Global stats widgets -->
+        <div class="grid-4 mb-2">
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-purple-light"><i data-lucide="users" class="text-glow-purple"></i></div>
+            <div>
+              <span class="card-db-label">Operators Enlisted</span>
+              <span id="admin-total-users" class="card-db-val">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-blue-light"><i data-lucide="database" class="text-glow-blue"></i></div>
+            <div>
+              <span class="card-db-label">Global Scans</span>
+              <span id="admin-total-scans" class="card-db-val">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-safe-light"><i data-lucide="shield-check" class="text-glow-safe"></i></div>
+            <div>
+              <span class="card-db-label">Verified Safe</span>
+              <span id="admin-safe-scans" class="card-db-val text-safe">0</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card-db">
+            <div class="card-db-icon-wrap bg-phish-light"><i data-lucide="shield-alert" class="text-glow-phish"></i></div>
+            <div>
+              <span class="card-db-label">Threats Logged</span>
+              <span id="admin-phish-scans" class="card-db-val text-phish">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card admin-tabs-card">
+          <!-- Subtabs row -->
+          <div class="tabs-row mb-1">
+            <button id="admin-tab-scans" class="tab-btn active" onclick="switchAdminTab('scans')">
+              <i data-lucide="activity" style="width:14px; height:14px; margin-right:4px;"></i> Scan Audits History
+            </button>
+            <button id="admin-tab-users" class="tab-btn" onclick="switchAdminTab('users')">
+              <i data-lucide="users" style="width:14px; height:14px; margin-right:4px;"></i> Operator Accounts (<span id="admin-users-count">0</span>)
+            </button>
+          </div>
+
+          <div class="admin-toolbar mb-1">
+            <div class="history-search-wrapper">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="admin-search-input" oninput="handleAdminFilter()" class="input-cyber search-input-db" placeholder="Filter records...">
+            </div>
+          </div>
+
+          <div id="admin-loading" class="text-center py-3" style="display:none;">
+            <div class="custom-spinner"></div>
+            <p class="mt-1" style="color:var(--text-secondary)">Synchronizing secure assets...</p>
+          </div>
+
+          <!-- Admin Scans Panel -->
+          <div id="admin-scans-table-wrap" class="table-container" style="display: none;">
+            <table class="cyber-table">
+              <thead>
+                <tr>
+                  <th>Target URL</th>
+                  <th>Operator</th>
+                  <th>Verdict</th>
+                  <th>Confidence</th>
+                  <th>Risk</th>
+                  <th>Audit Time</th>
+                  <th style="text-align: center;">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="admin-scans-rows"></tbody>
+            </table>
+          </div>
+
+          <!-- Admin Users Panel -->
+          <div id="admin-users-table-wrap" class="table-container" style="display: none;">
+            <table class="cyber-table">
+              <thead>
+                <tr>
+                  <th>Operator Username</th>
+                  <th>Registered Email</th>
+                  <th>Access Role</th>
+                  <th>Enlisted Timestamp</th>
+                  <th style="text-align: center;">Revoke</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. User Profile Page Section -->
+      <div id="page-profile" class="page-view" style="display: none;">
+        <div class="profile-page-wrapper">
+          <div class="glass-card profile-card">
+            <div class="profile-header">
+              <div class="profile-avatar-wrapper">
+                <i data-lucide="user" class="profile-avatar" style="width:36px; height:36px;"></i>
+              </div>
+              <div>
+                <h2>Security Operator Profile</h2>
+                <p class="profile-subtitle">Operator System Node Diagnostics</p>
+              </div>
+            </div>
+
+            <div class="profile-details-grid mt-2">
+              <div class="detail-item">
+                <div class="detail-label"><i data-lucide="user" style="width:14px; height:14px;"></i><span>Username</span></div>
+                <div id="profile-username-val" class="detail-value">Operator</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label"><i data-lucide="mail" style="width:14px; height:14px;"></i><span>Operator Email</span></div>
+                <div id="profile-email-val" class="detail-value">operator@phishguard.ai</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label"><i data-lucide="shield" style="width:14px; height:14px;"></i><span>Access Clearance</span></div>
+                <div class="detail-value">
+                  <span id="profile-role-badge" class="badge">user</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label"><i data-lucide="calendar" style="width:14px; height:14px;"></i><span>Enlistment Date</span></div>
+                <div id="profile-date-val" class="detail-value">N/A</div>
+              </div>
+            </div>
+
+            <div class="profile-footer-info mt-2 glass-card">
+              <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                <i data-lucide="key" style="color:var(--primary-blue); margin-top:2px;"></i>
+                <div>
+                  <h4 style="font-family: 'Outfit', sans-serif;">System Access Level</h4>
+                  <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem; line-height: 1.4;">
+                    Your account is currently running under a secure JWT token payload. Do not expose this credentials header inside web consoles or share your authorization key with third-party extensions.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Authentication Login Page Section -->
+      <div id="page-login" class="page-view" style="display: none;">
+        <div class="auth-page-container">
+          <div class="glass-card auth-card text-center">
+            <div class="auth-icon-header"><i data-lucide="shield-check" class="auth-header-logo"></i></div>
+            <h2>Access Secure Console</h2>
+            <p class="auth-card-subtitle">Sign in to review scan analytics and audit logs</p>
+            <div id="login-error" class="alert-banner alert-danger mt-1" style="display: none;"></div>
+            
+            <form onsubmit="handleLoginSubmit(event)" class="auth-form mt-1">
+              <div class="form-group">
+                <label class="form-label" for="login-ident">Username or Email</label>
+                <div class="input-with-icon">
+                  <i data-lucide="mail" class="input-icon"></i>
+                  <input type="text" id="login-ident" class="input-cyber" placeholder="enter username or email" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="label-row">
+                  <label class="form-label" for="login-pass">Security Password</label>
+                  <a href="#" onclick="navigate('forgot')" style="color:var(--primary-blue); font-size:0.8rem; text-decoration:none;">Forgot?</a>
+                </div>
+                <div class="input-with-icon">
+                  <i data-lucide="lock" class="input-icon"></i>
+                  <input type="password" id="login-pass" class="input-cyber" placeholder="••••••••••••" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-full mt-1">Sign In</button>
+            </form>
+            <p class="auth-footer-text mt-2">New operator? <a href="#" onclick="navigate('register')" class="auth-link">Create Account</a></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Authentication Register Page Section -->
+      <div id="page-register" class="page-view" style="display: none;">
+        <div class="auth-page-container">
+          <div class="glass-card auth-card text-center">
+            <div class="auth-icon-header"><i data-lucide="user-plus" class="auth-header-logo"></i></div>
+            <h2>Operator Enlistment</h2>
+            <p class="auth-card-subtitle">Register to unlock threat scanning and reports history</p>
+            <div id="register-error" class="alert-banner alert-danger mt-1" style="display: none;"></div>
+            
+            <form onsubmit="handleRegisterSubmit(event)" class="auth-form mt-1">
+              <div class="form-group">
+                <label class="form-label" for="reg-username">Username</label>
+                <div class="input-with-icon">
+                  <i data-lucide="user" class="input-icon"></i>
+                  <input type="text" id="reg-username" class="input-cyber" placeholder="cyberSecur1ty" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-email">Email Address</label>
+                <div class="input-with-icon">
+                  <i data-lucide="mail" class="input-icon"></i>
+                  <input type="email" id="reg-email" class="input-cyber" placeholder="operator@phishguard.ai" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-pass">Security Password</label>
+                <div class="input-with-icon">
+                  <i data-lucide="lock" class="input-icon"></i>
+                  <input type="password" id="reg-pass" class="input-cyber" placeholder="Min. 6 characters" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-confirm">Confirm Password</label>
+                <div class="input-with-icon">
+                  <i data-lucide="lock" class="input-icon"></i>
+                  <input type="password" id="reg-confirm" class="input-cyber" placeholder="Re-type password" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-full mt-1">Register Account</button>
+            </form>
+            <p class="auth-footer-text mt-2">Already registered? <a href="#" onclick="navigate('login')" class="auth-link">Login Here</a></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Forgot Password Page Section -->
+      <div id="page-forgot" class="page-view" style="display: none;">
+        <div class="auth-page-container">
+          <div class="glass-card auth-card text-center">
+            <div class="auth-icon-header"><i data-lucide="shield-alert" class="auth-header-logo" style="color:var(--color-warning);"></i></div>
+            <h2>Recover Security Credentials</h2>
+            <p class="auth-card-subtitle">Enter your email to receive recovery instructions</p>
+            <div id="forgot-error" class="alert-banner alert-danger mt-1" style="display: none;"></div>
+            
+            <div id="forgot-success-box" class="recovery-success-box mt-1" style="display: none;">
+              <i data-lucide="check-circle-2" class="success-check-icon mb-1" style="width:40px; height:40px;"></i>
+              <p class="success-msg-text">Password recovery link has been dispatched to your email.</p>
+              <div class="mock-link-container mt-1">
+                <p class="mock-title">DEVELOPMENT BYPASS PINPOINT:</p>
+                <code class="mock-link-code">To complete recovery in local testing, click the bypass button below:</code>
+                <a href="#" onclick="navigate('login')" class="btn btn-cyber mt-1 w-full" style="font-size: 0.85rem;">Reset Complete (Proceed to Login)</a>
+              </div>
+            </div>
+
+            <form id="forgot-form" onsubmit="handleForgotSubmit(event)" class="auth-form mt-1">
+              <div class="form-group">
+                <label class="form-label" for="forgot-email">Registered Email</label>
+                <div class="input-with-icon">
+                  <i data-lucide="mail" class="input-icon"></i>
+                  <input type="email" id="forgot-email" class="input-cyber" placeholder="operator@phishguard.ai" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-full mt-1">Send Recovery Dispatch</button>
+              <a href="#" onclick="navigate('login')" class="btn btn-secondary w-full mt-1">Cancel</a>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Themed Footer -->
+    <footer class="cyber-footer">
+      <div class="footer-container">
+        <div class="footer-brand-section">
+          <div class="footer-logo">
+            <i data-lucide="shield" class="footer-logo-icon"></i>
+            <span>PHISHGUARD <span class="brand-accent">AI</span></span>
+          </div>
+          <p class="footer-description">
+            Safeguarding digital identities with real-time, AI-driven predictive security audits. Detection, classification, and mitigation of modern phishing vectors.
+          </p>
+        </div>
+        <div class="footer-links-section">
+          <h4>Security Standards</h4>
+          <ul>
+            <li>OAuth 2.0 Auth</li>
+            <li>RandomForest ML Model</li>
+            <li>Lexical Heuristics</li>
+            <li>Audited Logging</li>
+          </ul>
+        </div>
+        <div class="footer-contact-section">
+          <h4>Support & Contact</h4>
+          <div class="contact-item"><i data-lucide="mail" class="contact-icon" style="width:14px; height:14px;"></i><span>support@phishguard.ai</span></div>
+          <div class="contact-item"><i data-lucide="phone" class="contact-icon" style="width:14px; height:14px;"></i><span>+1 (800) SECURE-IP</span></div>
+          <div class="contact-item"><i data-lucide="globe" class="contact-icon" style="width:14px; height:14px;"></i><span>www.phishguard.ai</span></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 PhishGuard AI. Designed for Advanced Threat Mitigations. All Rights Reserved.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- External Static Application Script -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
